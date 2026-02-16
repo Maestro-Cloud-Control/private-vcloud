@@ -1,0 +1,113 @@
+<!--
+  ~ Copyright 2023 Maestro Cloud Control LLC
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  ~
+  -->
+
+<RecomposeVAppParams
+        xmlns="http://www.vmware.com/vcloud/v1.5"
+        name="$TEMPLATE_NAME"
+        xmlns:vcloud="http://www.vmware.com/vcloud/v1.5"
+        ovf:transport=""
+        xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1">
+    <Description>Adding VM $INSTANCE_NAME to vApp $TEMPLATE_NAME</Description>
+    <SourcedItem>
+        <Source href="$VM_HREF"/>
+        <VmGeneralParams>
+            <Name>$INSTANCE_NAME</Name>
+            <Description>$TEMPLATE_DESCRIPTION</Description>
+        </VmGeneralParams>
+        <InstantiationParams>
+            <ovf:VirtualHardwareSection
+                    xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1"
+                    xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData"
+                    xmlns:vmw="http://www.vmware.com/schema/ovf"
+                    xmlns:vcloud="http://www.vmware.com/vcloud/v1.5"
+                    ovf:transport=""
+                    vcloud:type="application/vnd.vmware.vcloud.virtualHardwareSection+xml">
+                <ovf:Info>Virtual hardware requirements</ovf:Info>
+                <ovf:Item>
+                    <rasd:AllocationUnits>hertz * 10^6</rasd:AllocationUnits>
+                    <rasd:Description>Number of Virtual CPUs</rasd:Description>
+                    <rasd:ElementName>$NUMBER_OF_VIRTUAL_CPUS virtual CPU(s)</rasd:ElementName>
+                    <rasd:InstanceID>4</rasd:InstanceID>
+                    <rasd:Reservation>0</rasd:Reservation>
+                    <rasd:ResourceType>3</rasd:ResourceType>
+                    <rasd:VirtualQuantity>$NUMBER_OF_VIRTUAL_CPUS</rasd:VirtualQuantity>
+                    <rasd:Weight>0</rasd:Weight>
+                    <vmw:CoresPerSocket>$NUMBER_OF_VIRTUAL_CPUS</vmw:CoresPerSocket>
+                </ovf:Item>
+                <ovf:Item>
+                    <rasd:AllocationUnits>byte * 2^20</rasd:AllocationUnits>
+                    <rasd:Description>Memory Size</rasd:Description>
+                    <rasd:ElementName>$NUMBER_OF_MEMORY_MB MB of memory</rasd:ElementName>
+                    <rasd:InstanceID>5</rasd:InstanceID>
+                    <rasd:Reservation>$RESERVATION</rasd:Reservation>
+                    <rasd:ResourceType>4</rasd:ResourceType>
+                    <rasd:VirtualQuantity>$NUMBER_OF_MEMORY_MB</rasd:VirtualQuantity>
+                    <rasd:Weight>$WEIGHT</rasd:Weight>
+                </ovf:Item>
+                <ovf:Item>
+                    <rasd:Address>0</rasd:Address>
+                    <rasd:Description>SCSI Controller</rasd:Description>
+                    <rasd:ElementName>SCSI Controller 0</rasd:ElementName>
+                    <rasd:InstanceID>2</rasd:InstanceID>
+                    <rasd:ResourceSubType>VirtualSCSI</rasd:ResourceSubType>
+                    <rasd:ResourceType>6</rasd:ResourceType>
+                </ovf:Item>
+                <ovf:Item>
+                    <rasd:AddressOnParent>0</rasd:AddressOnParent>
+                    <rasd:Description>Hard disk</rasd:Description>
+                    <rasd:ElementName>Hard disk 1</rasd:ElementName>
+                    <rasd:HostResource
+                            vcloud:capacity="$STORAGE_SIZE_KB"
+                            vcloud:storageProfileHref="$STORAGE_PROFILE_URL"
+                            vcloud:busType="6" vcloud:iops="0"
+                            vcloud:storageProfileOverrideVmDefault="false"/>
+                    <rasd:InstanceID>2000</rasd:InstanceID>
+                    <rasd:Parent>2</rasd:Parent>
+                    <rasd:ResourceType>17</rasd:ResourceType>
+                    <rasd:VirtualQuantity>$STORAGE_SIZE_BYTES</rasd:VirtualQuantity>
+                    <rasd:VirtualQuantityUnits>byte</rasd:VirtualQuantityUnits>
+                </ovf:Item>
+            </ovf:VirtualHardwareSection>
+            <GuestCustomizationSection
+                    xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1"
+                    xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData"
+                    xmlns:vmw="http://www.vmware.com/schema/ovf"
+                    xmlns:vcloud="http://www.vmware.com/vcloud/v1.5"
+                    ovf:transport=""
+                    vcloud:type="application/vnd.vmware.vcloud.guestCustomizationSection+xml">
+                <ovf:Info>Specifies Guest OS Customization Settings</ovf:Info>
+                <Enabled>true</Enabled>
+                <CustomizationScript>$CUSTOMIZATION_SCRIPT</CustomizationScript>
+                <ComputerName>vmware</ComputerName>
+            </GuestCustomizationSection>
+            <NetworkConnectionSection>
+                <ovf:Info>Specifies Network Customization Settings</ovf:Info>
+                <PrimaryNetworkConnectionIndex>0</PrimaryNetworkConnectionIndex>
+                <NetworkConnection network="$NETWORK_NAME" needsCustomization="true">
+                    <NetworkConnectionIndex>0</NetworkConnectionIndex>
+                    <IsConnected>true</IsConnected>
+                    <IpAddressAllocationMode>POOL</IpAddressAllocationMode>
+                    <NetworkAdapterType>VMXNET3</NetworkAdapterType>
+                </NetworkConnection>
+            </NetworkConnectionSection>
+        </InstantiationParams>
+        <StorageProfile href="$STORAGE_PROFILE_URL" id="urn:vcloud:vdcstorageProfile:$STORAGE_PROFILE_ID"/>
+    </SourcedItem>
+
+    <AllEULAsAccepted>true</AllEULAsAccepted>
+</RecomposeVAppParams>
+
